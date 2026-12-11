@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultrasound Beamforming: From Wave Physics to Deep Learning | Hands-on labs</title>
+<meta name="description" content="Three Google Colab labs on transmit beamforming, receive beamforming and AI beamforming, from raw ultrasound channel data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=Montserrat:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">From waves to insights: Ultrasound and photoacoustics for imaging and characterization for medicine and engineering</p>
+      <!-- Add the venue and date here when they are fixed, e.g. <p class="when">Venue · Date</p> -->
+      <p class="tag">Transmit · Receive · AI beamforming</p>
+      <h1>Ultrasound Beamforming: From Wave Physics to <span class="hl">Deep Learning</span></h1>
+      <p class="lead">Hands-on labs of the session. The session has three parts, each with a lecture and a Google Colab lab of about 35 minutes. The labs start from raw channel data and use only public data, i.e., PyMUST simulations, PICMUS and Open-H-RF.</p>
+      <nav class="jump" aria-label="Labs">
+        <a href="#lab1">Lab 1: Transmit</a>
+        <a href="#lab2">Lab 2: Receive</a>
+        <a href="#lab3">Lab 3: AI beamforming</a>
+      </nav>
+    </div>
+    <figure class="hero-media">
+      <video id="hero-video" src="assets/imaging_process.mp4" autoplay muted loop playsinline
+             aria-label="Animation of the imaging process: a transmitted wave, the echoes and the reconstructed image"></video>
+      <figcaption>The imaging process: transmit, echoes from the medium, and image formation.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap pulse-strip" aria-hidden="true"><span>Transmitted pulse</span><span>Echo</span></div>
+</header>
+
+<main class="wrap">
+
+  <section class="setup" aria-labelledby="setup-h">
+    <h2 id="setup-h">Before you start</h2>
+    <ol>
+      <li>You need a Google account. The labs run in Google Colab, so you do not install anything on your computer.</li>
+      <li>Open the lab with the <strong>Open in Colab</strong> button. Then click <strong>Sign in</strong>, and click <strong>File → Save a copy in Drive</strong> before you change anything.</li>
+      <li>Run the first cell. It installs the software for that lab. If Colab asks for a restart, restart the runtime and run all cells again from the top.</li>
+      <li>You do not write code in the labs. All cells run as they are. The <strong>Predict</strong> steps ask you to write down an answer before you run a cell, and the <strong>Try</strong> steps ask you to change one value and run the cell again.</li>
+    </ol>
+  </section>
+
+  <article class="lab" id="lab1" aria-labelledby="lab1-h">
+    <div class="lab-head">
+      <p class="lab-no">Lab 1</p>
+      <h2 id="lab1-h">Transmit beamforming and simulation</h2>
+      <ul class="facts">
+        <li>35 minutes</li>
+        <li>CPU runtime, no GPU needed</li>
+        <li>No data download</li>
+      </ul>
+    </div>
+    <p>The lab looks at how the transmit sets the image. The delay law, the steering angle and the apodization are changed and the resulting pressure field is computed with <strong>PyMUST</strong>. A cyst phantom is then simulated to compare three transmit schemes with image-quality metrics.</p>
+    <h3>What you do</h3>
+    <ul>
+      <li>Check the λ/2 pitch rule for two probes (L11-5v and P4-2v).</li>
+      <li>Compute a focused delay law and see how moving the focus changes it.</li>
+      <li>Compare the field maps of focused, plane and diverging waves, and measure the −6 dB beam width and the depth of field.</li>
+      <li>Steer the beam and predict where the grating lobe appears when the pitch is larger than λ/2.</li>
+      <li>Compare rectangular and Hann apodization, i.e., sidelobe level against main-lobe width.</li>
+      <li>Simulate a cyst phantom and a point target with <code>pymust.simus</code>, form the images with a NumPy delay-and-sum (DAS), and compare 1 plane wave, compounded plane waves and focused lines in gCNR, lateral FWHM and frame rate.</li>
+    </ul>
+    <p class="tools"><span>Tools:</span> PyMUST, NumPy, SciPy</p>
+    <a class="colab" href="https://colab.research.google.com/drive/1zgj8ImybQPblqWySweyc1iH6u6ur_Lgd" target="_blank" rel="noopener">Open Lab 1 in Colab</a>
+  </article>
+
+  <article class="lab" id="lab2" aria-labelledby="lab2-h">
+    <div class="lab-head">
+      <p class="lab-no">Lab 2</p>
+      <h2 id="lab2-h">Receive beamforming and speed of sound</h2>
+      <ul class="facts">
+        <li>35 minutes</li>
+        <li>T4 GPU runtime</li>
+        <li>About 370 MB download</li>
+      </ul>
+    </div>
+    <p>The lab makes B-mode images from measured and simulated channel data. Receive beamformers are compared on the same data and the image quality is measured. The last section finds the speed of sound that gives the best focus in an abdominal-wall phantom.</p>
+    <h3>What you do</h3>
+    <ul>
+      <li>Look at the PICMUS plane-wave channel data and form an image with a NumPy DAS.</li>
+      <li>Check that the NumPy DAS gives the same image as the GPU DAS of <strong>ultraspy</strong>, and compound all 75 plane waves.</li>
+      <li>Compute the coherence factor, and compare DAS with FDMAS, p-DAS and Capon.</li>
+      <li>Measure CR, CNR and gCNR, and check that a change of the dynamic range changes CR and CNR but not gCNR (the dynamic-range trap).</li>
+      <li>Measure the lateral FWHM on the PICMUS resolution phantom.</li>
+      <li>Beamform synthetic transmit aperture (STA) data of the Oslo CIRS phantom.</li>
+      <li>Sweep the beamforming speed of sound on the unc-liver full-wave simulation and pick the value with the best coherence.</li>
+    </ul>
+    <p class="note">Select <strong>Runtime → Change runtime type → T4 GPU</strong> before you run the first cell. Without a GPU, the lab runs on the CPU and skips Capon.</p>
+    <p class="tools"><span>Data:</span> PICMUS, Open-H-RF (Oslo, unc-liver) <span>Tools:</span> ultraspy, zea, NumPy, SciPy</p>
+    <a class="colab" href="https://colab.research.google.com/drive/1cr6NzKPDsUFP44XSOHYLdyn2fpp1U4g0" target="_blank" rel="noopener">Open Lab 2 in Colab</a>
+  </article>
+
+  <article class="lab" id="lab3" aria-labelledby="lab3-h">
+    <div class="lab-head">
+      <p class="lab-no">Lab 3</p>
+      <h2 id="lab3-h">AI beamforming: learned apodization</h2>
+      <ul class="facts">
+        <li>35 minutes</li>
+        <li>CPU runtime, no GPU needed</li>
+        <li>About 280 MB download</li>
+      </ul>
+    </div>
+    <p>DAS with 1 plane wave is fast, but the cysts are not dark. DAS with 75 plane waves gives a better image, but it needs 75 transmits. In this lab a small network looks at the channels of 1 plane wave and gives an <strong>apodization window for each pixel</strong>, following the idea of ABLE (Luijten et al., IEEE TMI 2020). The training target is the DAS image of 75 plane waves.</p>
+    <h3>What you do</h3>
+    <ul>
+      <li>Build the training set from the PICMUS simulated phantom, with coherence features of each pixel as input and the 75-angle pixel as target.</li>
+      <li>Train the network in PyTorch (less than 1 minute).</li>
+      <li>Compare DAS 1 angle, DAS 1 angle with the coherence factor, the learned apodization and DAS 75 angles on held-out cysts, in gCNR and lateral FWHM.</li>
+      <li>Test the network on the experimental CIRS phantom, i.e., the domain shift from simulation to real data.</li>
+      <li>Estimate the uncertainty of the output with Monte Carlo dropout.</li>
+    </ul>
+    <p class="tools"><span>Data:</span> PICMUS <span>Tools:</span> PyTorch, NumPy, SciPy, zea</p>
+    <a class="colab" href="https://colab.research.google.com/drive/1p9oYwy67jUnDcms08a5WZy2f5vpXA65f" target="_blank" rel="noopener">Open Lab 3 in Colab</a>
+  </article>
+
+  <section class="credits" aria-labelledby="credits-h">
+    <h2 id="credits-h">Data and credits</h2>
+    <p>The notebooks download the original files from Hugging Face on the first run. No data is copied or hosted here. Please cite the following when you use the data.</p>
+    <ul>
+      <li><strong>PICMUS</strong> (Labs 2 and 3, <code>zeahub/picmus</code>): Liebgott, Rodriguez-Molares, Cervenansky, D'hooge and Bernard, "Plane-Wave Imaging Challenge in Medical Ultrasound", IEEE IUS 2016, <a href="https://doi.org/10.1109/ULTSYM.2016.7728908">doi:10.1109/ULTSYM.2016.7728908</a>.</li>
+      <li><strong>Open-H-RF</strong> (Lab 2, <code>nvidia/OpenH-RF</code>, CC-BY-4.0): Stevens et al., arXiv:2610.13616.
+        <ul>
+          <li>Oslo CIRS phantom: UltraSound ToolBox, Rodriguez-Molares et al., IEEE IUS 2017, <a href="https://doi.org/10.1109/ULTSYM.2017.8092389">doi:10.1109/ULTSYM.2017.8092389</a>.</li>
+          <li>unc-liver: Zhuang et al., "Labeled Numerical Phantom of Abdominal Wall for Wave-Physics-Based Ultrasound Imaging", IEEE Trans. Ultrason. 2026, <a href="https://doi.org/10.1109/TUSON.2025.3638314">doi:10.1109/TUSON.2025.3638314</a>. Courtesy of the U.S. National Library of Medicine.</li>
+        </ul>
+      </li>
+      <li><strong>PyMUST</strong> (Lab 1): Bernardino and Garcia, IEEE UFFC-JS 2024, <a href="https://doi.org/10.1109/UFFC-JS60046.2024.10793881">doi:10.1109/UFFC-JS60046.2024.10793881</a>.</li>
+      <li><strong>ultraspy</strong> (Lab 2): Ecarlat et al., IEEE IUS 2023, <a href="https://doi.org/10.1109/IUS51837.2023.10307778">doi:10.1109/IUS51837.2023.10307778</a>.</li>
+    </ul>
+    <p>Each notebook lists all its references in its first cell.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Mahesh Raveendranatha Panicker</strong>, Associate Professor, Infocomm Technology Cluster, Singapore Institute of Technology</p>
+    <p><a href="mailto:mahesh.panicker@singaporetech.edu.sg">mahesh.panicker@singaporetech.edu.sg</a> · <a href="https://www.pulseecho.in">pulseecho.in</a></p>
+  </div>
+</footer>
+
+<script>
+  // Respect the reduced-motion setting: stop the looping hero video.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const v = document.getElementById('hero-video');
+    v.removeAttribute('autoplay'); v.pause(); v.controls = true;
+  }
+</script>
+</body>
+</html>
